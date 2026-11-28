@@ -7,7 +7,15 @@ body {
 }
 button { font: inherit; cursor: pointer; }
 
-.app { display: flex; flex-direction: column; height: 100%; }
+/* the safe-area padding keeps the app clear of the iPhone clock/notch and home bar
+   when it runs from the home screen (full screen); it's 0 in a normal browser tab */
+.app {
+  display: flex; flex-direction: column; height: 100%;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  background: #171b26;
+}
 
 .topbar {
   display: flex; align-items: center; gap: 24px;
@@ -744,7 +752,7 @@ button { font: inherit; cursor: pointer; }
 
   /* bottom navigation */
   .mnav {
-    display: flex; flex-shrink: 0; height: 56px; padding-bottom: env(safe-area-inset-bottom);
+    display: flex; flex-shrink: 0; height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
     border-top: 1px solid #2a2e39; background: #171b26;
   }
   .mnav button {
