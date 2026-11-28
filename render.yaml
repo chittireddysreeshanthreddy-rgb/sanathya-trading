@@ -1,0 +1,36 @@
+# Render Blueprint: one web service runs the API and serves the website.
+# Render → New → Blueprint → pick this repository. Secret values (sync: false) are asked for once.
+services:
+  - type: web
+    name: sanathya-trading
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TWELVE_DATA_API_KEY
+        sync: false
+      - key: TWELVE_DATA_USE_WS
+        value: "true"
+      - key: APP_URL
+        value: https://sanathya-trading.onrender.com
+      - key: FRONTEND_URL
+        value: https://sanathya-trading.onrender.com
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false

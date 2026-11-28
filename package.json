@@ -1,0 +1,13 @@
+{
+  "name": "sanathya-trading",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sanathya Trading — charts for crypto, forex, stocks and commodities",
+  "scripts": {
+    "build": "npm install --prefix backend --omit=dev && npm install --prefix frontend --include=dev && npm run build --prefix frontend",
+    "start": "node backend/src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
