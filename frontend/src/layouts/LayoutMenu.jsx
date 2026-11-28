@@ -205,6 +205,26 @@ export default function LayoutMenu({ selected, onApply }) {
     return () => window.removeEventListener('keydown', key);
   }, [save, dialog]);
 
+  // the phone Menu tab triggers these (save / open / new / copy / rename / autosave)
+  useEffect(() => {
+    const on = (e) => {
+      const k = e.detail;
+      if (k === 'save') save();
+      else if (k === 'autosave') guard('saved layouts') && setIndex({ ...index, autosave: !index.autosave });
+      else if (['open', 'new', 'copy', 'rename'].includes(k)) {
+        if (k === 'rename' && !active) return;
+        if (guard('saved layouts')) setDialog({ kind: k });
+      }
+    };
+    window.addEventListener('sanathya:layout', on);
+    return () => window.removeEventListener('sanathya:layout', on);
+  }, [save, index, active, setIndex]);
+  // tell the Menu tab which layout is open
+  useEffect(() => {
+    window.__layoutInfo = { name: active?.name || 'Unnamed', autosave: index.autosave, count: index.items.length, hasActive: Boolean(active) };
+    window.dispatchEvent(new Event('sanathya:layoutinfo'));
+  }, [active, index]);
+
   /**
    * Before switching away: autosave pending changes, or ask before throwing away changes
    * that aren't saved anywhere. Returns the (possibly updated) index, or null to cancel.

@@ -357,6 +357,13 @@ export default function PriceChart({
     requestAnimationFrame(() => requestAnimationFrame(refreshPaneTops));
   }, [indicators, chartApi, recalcIndicators, refreshPaneTops]);
 
+  // the phone Menu tab opens the selected chart's settings
+  useEffect(() => {
+    const on = (e) => activeRef.current && e.detail === 'settings' && setDialog('settings');
+    window.addEventListener('sanathya:chart', on);
+    return () => window.removeEventListener('sanathya:chart', on);
+  }, []);
+
   // ---------- bar replay ----------
   const [replay, setReplay] = useState(null); // mirrors replayRef for rendering: { phase, index, playing, speed }
   const [replayHover, setReplayHover] = useState(null);
