@@ -60,7 +60,8 @@ const symbolOnly = ({ symbol, display, description, market, exchange }) => ({ sy
 
 /** true on phone-sized screens (the layout switches to one chart + bottom navigation) */
 function useIsMobile(width = 768) {
-  const query = `(max-width: ${width}px)`;
+  // phones in portrait, and phones turned sideways (short screen + touch)
+  const query = `(max-width: ${width}px), (max-height: 500px) and (pointer: coarse)`;
   const [m, setM] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
     const mq = window.matchMedia(query);

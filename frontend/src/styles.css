@@ -693,7 +693,7 @@ button { font: inherit; cursor: pointer; }
    Phones (≤ 768px): one chart, compact bars, bottom navigation
    ===================================================================== */
 .mnav { display: none; }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
   html, body, #root { height: 100dvh; overflow: hidden; }
   .app.mobile { height: 100dvh; }
 
@@ -781,10 +781,10 @@ button { font: inherit; cursor: pointer; }
   .lo-menu, .acct-menu { position: fixed; top: 48px; right: 6px; left: auto; }
 }
 @media (min-width: 769px) { .rp-short { display: none; } }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
   .cmp-dialog .search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; }
 }
-@media (max-width: 768px) { .brand-2 { display: none; } }
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) { .brand-2 { display: none; } }
 
 /* ---------- email alerts ---------- */
 .al-email { display: flex; align-items: center; gap: 9px; margin-top: 12px; font-size: 13.5px; color: #d1d4dc; cursor: pointer; }
@@ -798,7 +798,27 @@ button { font: inherit; cursor: pointer; }
 .install-btn:hover { background: #f26b0f; color: #fff; }
 .install-steps { margin: 4px 0 6px; padding-left: 20px; line-height: 1.7; font-size: 14px; color: #d1d4dc; }
 .ios-share { display: inline-block; padding: 0 5px; border: 1px solid #4c8dff; border-radius: 4px; color: #4c8dff; font-size: 12px; }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
   .install-btn { padding: 0 8px; margin-left: 0; height: 28px; }
   .install-btn span { display: none; }
+}
+
+/* very narrow phones (iPhone SE, small Androids) */
+@media (max-width: 380px) {
+  .search { min-width: 104px; }
+  .symbol-info .star { display: none; }
+  .symbol-info .sym { font-size: 13px; }
+  .symbol-info > span:last-child { font-size: 11.5px; }
+  .tabs button { padding: 5px 7px; }
+}
+
+/* phones turned sideways: compact bars so the chart keeps most of the height */
+@media (max-height: 500px) and (pointer: coarse) {
+  .topbar { height: 40px; }
+  .toolbar { padding: 4px 8px; }
+  .ct-bar { height: 34px; }
+  .mc-bottom { display: none; }
+  .mnav { height: calc(42px + env(safe-area-inset-bottom)); }
+  .mnav button { flex-direction: row; gap: 6px; font-size: 12px; }
+  .mnav button svg { width: 18px; height: 18px; }
 }
