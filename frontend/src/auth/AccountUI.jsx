@@ -376,16 +376,6 @@ export function AccountButton() {
     if (resetToken) setDialog('reset');
   }, [resetToken]);
 
-  // the phone Menu tab opens these
-  useEffect(() => {
-    const on = (e) => {
-      if (e.detail === 'profile' && getSession().user) setDialog('profile');
-      if (e.detail === 'signin' && !getSession().user) setDialog('auth');
-    };
-    window.addEventListener('sanathya:account', on);
-    return () => window.removeEventListener('sanathya:account', on);
-  }, []);
-
   // a locked feature was clicked -> open the sign-in dialog
   useEffect(() => {
     if (s.prompt && !s.user) {

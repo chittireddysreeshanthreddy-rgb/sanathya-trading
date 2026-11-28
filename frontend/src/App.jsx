@@ -13,7 +13,6 @@ import { guard } from './auth/session.js';
 import LayoutMenu from './layouts/LayoutMenu.jsx';
 import GridMenu from './layouts/GridMenu.jsx';
 import InstallApp from './components/InstallApp.jsx';
-import { MobileHeader, SymbolSheet, MobileMenu, DrawSheet, DrawFab } from './components/MobileUI.jsx';
 import { CHARTS_KEY } from './layouts/layouts.js';
 import { GRIDS, MAX_CHARTS, DEFAULT_SYNC, gridStyle, cellStyle, createBus } from './layouts/grid.js';
 
@@ -123,9 +122,8 @@ export default function App() {
   const [charts, setCharts] = useState(loadCharts);
   const [chartEpoch, setChartEpoch] = useState(0); // bumped when a saved layout is opened, to re-mount the charts
   const isMobile = useIsMobile();
-  const [mobileView, setMobileView] = useState('chart'); // phones: chart | watchlist | hotlists | alerts | menu
-  const [mobileSheet, setMobileSheet] = useState(null); // phones: 'search' | 'draw'
-  const [fullChart, setFullChart] = useState(false); // phones: chart only, no header / bottom bar
+  const [mobileView, setMobileView] = useState('chart'); // phones: chart | watchlist | hotlists | alerts
+  const [mobileDraw, setMobileDraw] = useState(false); // phones: drawing toolbar shown
   const count = GRIDS[charts.grid].count;
   const active = Math.min(charts.active, count - 1);
   const pane = charts.panes[active];
@@ -307,15 +305,6 @@ export default function App() {
         : [...list, { symbol: selected.symbol, display: selected.display, description: selected.description, market: chartMarket.id }],
     );
 
-  // phones: swipe the header (or tap ‹ ›) to go through the watchlist
-  const stepWatchlist = (dir) => {
-    if (!watchlist.length || !guard('symbol selection')) return;
-    const n = watchlist.length;
-    const i = watchlist.findIndex((w) => w.symbol === selected.symbol);
-    const next = i < 0 ? watchlist[dir > 0 ? 0 : n - 1] : watchlist[(i + dir + n) % n];
-    openSymbol(next);
-  };
-
   const onPaneprice = (idx) => (q) => {
     prices.current[idx] = q;
     if (idx === activeRef.current) setQuote(q);
@@ -402,7 +391,7 @@ export default function App() {
   };
 
   return (
-    <div className={`app ${isMobile ? 'mobile' : ''} ${isMobile && fullChart ? 'chart-full' : ''}`}>
+    <div className={`app ${isMobile ? 'mobile' : ''}`}>
       <header className="topbar">
         <div className="brand">
           Sanathya<span className="brand-2"> Trading</span>
@@ -444,37 +433,8 @@ export default function App() {
         <GridMenu grid={charts.grid} sync={charts.sync} onGrid={(g) => guard('multi-chart layouts') && changeGrid(g)} onSync={(k, on) => guard('multi-chart layouts') && changeSync(k, on)} />
       </div>
 
-      {isMobile && !fullChart && (
-        <MobileHeader
-          selected={selected}
-          quote={quote}
-          inWatchlist={inWatchlist}
-          onStar={toggleStar}
-          onSearch={() => guard('symbol search') && setMobileSheet('search')}
-          onPrev={() => stepWatchlist(-1)}
-          onNext={() => stepWatchlist(1)}
-          full={fullChart}
-          onFull={() => {
-            setMobileView('chart');
-            setFullChart(true);
-          }}
-        />
-      )}
-      {isMobile && mobileSheet === 'search' && (
-        <SymbolSheet marketId={marketId} setMarketId={setMarketId} onSelect={showSymbol} onClose={() => setMobileSheet(null)} />
-      )}
-      {isMobile && mobileSheet === 'draw' && <DrawSheet onClose={() => setMobileSheet(null)} />}
-
       <div className="body">
-        <main className="main mc">
-          {isMobile && mobileView === 'chart' && <DrawFab onOpen={() => setMobileSheet('draw')} />}
-          {isMobile && fullChart && (
-            <button className="mfull-exit" onClick={() => setFullChart(false)} aria-label="Exit full screen">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
-              </svg>
-            </button>
-          )}
+        <main className={`main mc ${isMobile && mobileDraw ? 'draw-open' : ''}`}>
           <div className="mc-top" ref={hostRef('top')} />
           <div className="mc-mid">
             <div className="mc-left" ref={hostRef('left')} />
@@ -485,11 +445,6 @@ export default function App() {
           <div className="mc-bottom" ref={hostRef('bottom')} />
         </main>
 
-        {isMobile && mobileView === 'menu' && (
-          <aside className="watchlist mmenu-wrap">
-            <MobileMenu providers={providers} providerReady={providerReady} onIndicators={openIndicators} onClose={() => setMobileView('chart')} />
-          </aside>
-        )}
         {(isMobile ? mobileView === 'watchlist' : panel === 'watchlist') && (
           <Watchlist items={watchlist} setItems={setWatchlist} isReady={isReady} activeSymbol={selected.symbol} onOpen={openSymbol} />
         )}
@@ -537,7 +492,7 @@ export default function App() {
         </div>
       </div>
 
-      {isMobile && !fullChart && (
+      {isMobile && (
         <nav className="mnav">
           {[
             ['chart', 'Chart', 'M4 20V9M9 20V4M14 20v-8M19 20V7'],
@@ -557,13 +512,17 @@ export default function App() {
               {id === 'alerts' && alerts.some((a) => a.active) && <i className="mnav-badge">{alerts.filter((a) => a.active).length}</i>}
             </button>
           ))}
-          <button className={mobileView === 'menu' ? 'active' : ''} onClick={() => setMobileView('menu')}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-              <circle cx="5" cy="12" r="1.4" />
-              <circle cx="12" cy="12" r="1.4" />
-              <circle cx="19" cy="12" r="1.4" />
+          <button
+            className={mobileDraw && mobileView === 'chart' ? 'active' : ''}
+            onClick={() => {
+              setMobileView('chart');
+              setMobileDraw((d) => (mobileView === 'chart' ? !d : true));
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />
             </svg>
-            <span>Menu</span>
+            <span>Draw</span>
           </button>
         </nav>
       )}

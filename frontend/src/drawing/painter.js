@@ -1,9 +1,7 @@
 // Canvas painter used by every drawing tool.
 // Each primitive is drawn AND recorded, so the same code gives us hit-testing for free.
 
-// fingers need bigger targets than a mouse pointer
-const COARSE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
-export const HIT_TOLERANCE = COARSE ? 13 : 6;
+export const HIT_TOLERANCE = 6;
 
 export function hexToRgba(hex, alpha) {
   const h = hex.replace('#', '');

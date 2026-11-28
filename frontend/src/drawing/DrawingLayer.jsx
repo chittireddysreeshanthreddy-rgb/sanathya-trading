@@ -29,9 +29,7 @@ function durationText(sec) {
   return `${m}m`;
 }
 
-const COARSE = window.matchMedia?.('(pointer: coarse)').matches;
-const ANCHOR_R = COARSE ? 7 : 5; // drawn size of the drag handles
-const ANCHOR_HIT = COARSE ? 22 : 8; // how close a tap/click must be to grab one
+const ANCHOR_R = 5;
 
 /**
  * Wraps the chart, draws on a canvas overlay, and handles all drawing interaction.
@@ -47,8 +45,8 @@ const uiStore = {
     this.subs.forEach((fn) => fn(this.state));
   },
 };
-export const setSharedUi = (next) => uiStore.set(next);
-export function useSharedUi() {
+const setSharedUi = (next) => uiStore.set(next);
+function useSharedUi() {
   const [ui, setUi] = useState(uiStore.state);
   useEffect(() => {
     uiStore.subs.add(setUi);
@@ -375,13 +373,13 @@ function DrawingLayer({ api, symbol, tfSec, fmt, onContextMenu, children, active
     const hitTest = (p) => {
       if (uiRef.current.hidden) return null;
       if (S.selected) {
-        const an = (S.anchors.get(S.selected) || []).find((a) => Math.hypot(a.x - p.x, a.y - p.y) <= ANCHOR_HIT);
+        const an = (S.anchors.get(S.selected) || []).find((a) => Math.hypot(a.x - p.x, a.y - p.y) <= ANCHOR_R + 3);
         if (an) return { id: S.selected, anchor: an.i };
       }
       for (let i = S.drawings.length - 1; i >= 0; i--) {
         const d = S.drawings[i];
         if (d.hidden) continue;
-        const an = d.id === S.hover ? (S.anchors.get(d.id) || []).find((a) => Math.hypot(a.x - p.x, a.y - p.y) <= ANCHOR_HIT) : null;
+        const an = d.id === S.hover ? (S.anchors.get(d.id) || []).find((a) => Math.hypot(a.x - p.x, a.y - p.y) <= ANCHOR_R + 3) : null;
         if (an) return { id: d.id, anchor: an.i };
         if (hitShapes(S.shapes.get(d.id) || [], p)) return { id: d.id, anchor: null };
       }
@@ -835,22 +833,10 @@ function DrawingLayer({ api, symbol, tfSec, fmt, onContextMenu, children, active
     rerender();
   }, [S, snapshot, save, rerender]);
 
-  // the phone's drawing sheet asks the selected chart to undo / remove all
-  useEffect(() => {
-    const on = (e) => {
-      if (!activeRef.current) return;
-      if (e.detail === 'undo') undo();
-      if (e.detail === 'removeAll') removeAll();
-    };
-    window.addEventListener('sanathya:draw', on);
-    return () => window.removeEventListener('sanathya:draw', on);
-  }, [undo, removeAll]);
-
   return (
     <div className="dl-root">
       {(() => {
         const bar = <DrawingToolbar ui={ui} setUi={setUi} onRemoveAll={removeAll} onUndo={undo} count={S.drawings.length} />;
-        if (COARSE && window.matchMedia('(max-width: 768px), (max-height: 500px)').matches) return null; // phones use the draw sheet
         if (toolbarHost) return createPortal(bar, toolbarHost);
         return active ? bar : null;
       })()}

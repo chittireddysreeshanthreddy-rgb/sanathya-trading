@@ -24,34 +24,19 @@ export default function InstallApp() {
     };
   }, []);
 
-  const canInstall = !installed && (Boolean(prompt) || isIos());
-  useEffect(() => {
-    window.__canInstall = canInstall;
-    window.dispatchEvent(new Event('sanathya:installinfo'));
-  }, [canInstall]);
-  useEffect(() => {
-    const on = () => install();
-    window.addEventListener('sanathya:install', on);
-    return () => window.removeEventListener('sanathya:install', on);
-  });
-
   // iPhone/iPad have no install prompt: show how to add it to the home screen instead
-  if (!canInstall) return help ? helpModal() : null;
+  if (installed || (!prompt && !isIos())) return null;
 
-  // eslint-disable-next-line no-use-before-define
-  return button();
-
-  async function install() {
+  const install = async () => {
     if (!prompt) return setHelp(true);
     prompt.prompt();
     const { outcome } = await prompt.userChoice.catch(() => ({}));
     if (outcome === 'accepted') setInstalled(true);
     window.__installPrompt = null;
     setPrompt(null);
-  }
+  };
 
-  function button() {
-    return (
+  return (
     <>
       <button className="install-btn" onClick={install} title="Install Sanathya Trading as an app">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -59,13 +44,7 @@ export default function InstallApp() {
         </svg>
         <span>Install app</span>
       </button>
-      {help && helpModal()}
-    </>
-    );
-  }
-
-  function helpModal() {
-    return (
+      {help && (
         <Modal title="Install Sanathya Trading" onClose={() => setHelp(false)} width={380}>
           <ol className="install-steps">
             <li>
@@ -79,6 +58,7 @@ export default function InstallApp() {
             </li>
           </ol>
         </Modal>
-    );
-  }
+      )}
+    </>
+  );
 }

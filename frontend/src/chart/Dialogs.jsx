@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import MenuIcon from './MenuIcons.jsx';
 import { DEFAULT_SETTINGS } from './chartTypes.js';
@@ -10,8 +9,7 @@ export function Modal({ title, onClose, children, footer, width = 480, className
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [onClose]);
-  // rendered at the end of <body> so a dialog shows even when the button that opened it is hidden
-  return createPortal(
+  return (
     <div className="md-backdrop" onMouseDown={onClose}>
       <div className={`md-dialog ${className}`} style={{ width }} onMouseDown={(e) => e.stopPropagation()}>
         <div className="md-head">
@@ -23,8 +21,7 @@ export function Modal({ title, onClose, children, footer, width = 480, className
         <div className="md-body">{children}</div>
         {footer && <div className="md-foot">{footer}</div>}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
